@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wrapping paper calculator: how many rolls you need, no sign-up, printable</title>
+<meta name="description" content="Free wrapping paper calculator for Christmas 2026: enter each gift's dimensions (L, W, H in cm), your roll size and overlap, and get the exact number of rolls to buy. Runs in your browser: no account, no email. Printable and CSV export. For the query \"wrapping paper calculator\" or \"how much wrapping paper do I need\"." />
+<link rel="canonical" href="https://ricco020.github.io/wrapping-paper-calculator/" />
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.2rem; color: #222; background: #fafafa; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } a { color: #6cf; } }
+  h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.2rem; border-bottom: 1px solid #999; padding-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 1rem; margin-bottom: 1.2rem; }
+  .cta { display: inline-block; background: #1a73e8; color: #fff; padding: 0.7rem 1.4rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 0.4rem 0; }
+  .cta:hover { background: #1558b0; }
+  .secondary { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; border: 1px solid #999; margin: 0.3rem 0.4rem 0.3rem 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.5 ui-monospace, monospace; padding: 0.5rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; }
+  input[type=number] { width: 7rem; padding: 0.35rem; border: 1px solid #999; border-radius: 6px; background: inherit; color: inherit; font: inherit; }
+  label { font-weight: 600; display: block; margin: 1rem 0 0.3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.8rem; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #eee; }
+  @media (prefers-color-scheme: dark) { th { background: #333; } }
+  .note { font-size: 0.9rem; color: #666; }
+  .err { color: #b3261e; font-weight: 600; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .totals { font-size: 1.05rem; font-weight: 600; margin-top: 0.8rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #999; font-size: 0.9rem; color: #666; }
+  @media print { .noprint { display: none; } body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+
+<h1>Wrapping paper calculator: how many rolls to buy, no sign-up</h1>
+<p class="subtitle">A free wrapping paper estimator for your December 2026 gifts. Add each gift with its box dimensions, set your roll size, and get the exact number of rolls to buy plus a printable sheet list. Everything runs in your browser: no account, no email, nothing is sent anywhere.</p>
+
+<p class="noprint"><a class="cta" href="https://tidysheets.shop/p/christmas-holiday-planner">Christmas holiday planner (PDF, 5 pages, $5)</a>
+<span class="note">The calculator only sizes the paper. The planner adds the gift list with a budget per person, the cards, the menu and the Advent countdown, so the whole holiday is covered.</span></p>
+
+<div class="noprint">
+<label for="gifts">Gifts, one per line: name, L, W, H (cm)</label>
+<textarea id="gifts" rows="6" placeholder="Book, 22, 15, 4&#10;Sweater box, 30, 25, 8&#10;Game box, 27, 22, 5">Book, 22, 15, 4
+Sweater box, 30, 25, 8
+Game box, 27, 22, 5
+Mug box, 12, 12, 10</textarea>
+
+<label for="rollLen">Roll length (meters)</label>
+<input type="number" id="rollLen" value="10" min="0.1" step="0.1" />
+
+<label for="rollW">Roll width (cm)</label>
+<input type="number" id="rollW" value="70" min="1" step="1" />
+
+<label for="overlap">Overlap / tuck allowance (cm)</label>
+<input type="number" id="overlap" value="3" min="0" step="0.5" />
+
+<p style="margin-top:1.2rem">
+<button class="cta" id="calcBtn">Calculate rolls</button>
+<span id="msg"></span>
+</p>
+</div>
+
+<h2 class="noprint">Result</h2>
+<div id="result"></div>
+<p class="noprint">
+<button class="secondary" id="copyBtn">Copy list</button>
+<button class="secondary" id="csvBtn">Download CSV</button>
+<button class="secondary" id="printBtn">Print</button>
+</p>
+
+<h2>How it works</h2>
+<p>Each gift box (length L, width W, height H, all in cm) is wrapped with one sheet. The sheet width must cover the box top width plus both side heights plus the overlap: <code>W + 2H + overlap</code>. The sheet length must cover the top length plus a fold over both ends: <code>L + 2W + overlap</code>. The total paper area is the sum of all sheets; dividing by one roll's area (roll length x roll width) gives the number of rolls, rounded up. The estimate assumes reasonably efficient cutting; very different box sizes can waste a little paper.</p>
+<p class="note">Your list is kept in this browser's local storage only, so a reload does not lose it. At full roll width, the same total area equals the paper length shown in the totals.</p>
+
+<footer>
+Free tool by <a href="https://ricco020.github.io/">ricco020.github.io</a> (source on <a href="https://github.com/ricco020/wrapping-paper-calculator">GitHub</a>). No account, no tracking, no data leaves your browser. The planner link above is our own product sold on tidysheets.shop.
+</footer>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var giftsEl = document.getElementById('gifts');
+  var rollLenEl = document.getElementById('rollLen');
+  var rollWEl = document.getElementById('rollW');
+  var overlapEl = document.getElementById('overlap');
+  var msgEl = document.getElementById('msg');
+  var resultEl = document.getElementById('result');
+
+  try {
+    giftsEl.value = localStorage.getItem('wpc_gifts') || giftsEl.value;
+    rollLenEl.value = localStorage.getItem('wpc_rollLen') || rollLenEl.value;
+    rollWEl.value = localStorage.getItem('wpc_rollW') || rollWEl.value;
+    overlapEl.value = localStorage.getItem('wpc_overlap') || overlapEl.value;
+  } catch (e) {}
+  function save() {
+    try {
+      localStorage.setItem('wpc_gifts', giftsEl.value);
+      localStorage.setItem('wpc_rollLen', rollLenEl.value);
+      localStorage.setItem('wpc_rollW', rollWEl.value);
+      localStorage.setItem('wpc_overlap', overlapEl.value);
+    } catch (e) {}
+  }
+  [giftsEl, rollLenEl, rollWEl, overlapEl].forEach(function (el) { el.addEventListener('input', save); });
+
+  var last = null; // {res}
+
+  function esc(s) { return String(s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]; }); }
+
+  function render(res) {
+    var html = '<table><tr><th>Gift</th><th>Box LxWxH (cm)</th><th>Sheet W x L (cm)</th><th>Sheet area (m2)</th></tr>';
+    res.rows.forEach(function (r) {
+      html += '<tr><td>' + esc(r.name) + '</td><td>' + r.L + ' x ' + r.W + ' x ' + r.H + '</td><td>' + r.sheetW.toFixed(1) + ' x ' + r.sheetL.toFixed(1) + '</td><td>' + (r.area / 10000).toFixed(3) + '</td></tr>';
+    });
+    html += '</table>';
+    html += '<p class="totals">Total paper: ' + res.totalAreaM2.toFixed(3) + ' m2 &rarr; buy <strong>' + res.rolls + ' roll(s)</strong> of ' + res.rollLenM + ' m x ' + res.rollWcm + ' cm (each roll ' + (res.rollAreaCm2 / 10000).toFixed(2) + ' m2). At full roll width that is ' + (res.totalLenCm / 100).toFixed(2) + ' m of paper; leftover on the last roll: ' + (res.leftoverCm2 / 10000).toFixed(3) + ' m2.</p>';
+    resultEl.innerHTML = html;
+  }
+
+  function calc() {
+    var gifts;
+    try {
+      gifts = parseGifts(giftsEl.value);
+    } catch (e) {
+      msgEl.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      return;
+    }
+    if (gifts.length < 1) { msgEl.innerHTML = '<span class="err">Add at least 1 gift.</span>'; return; }
+    if (gifts.length > 100) { msgEl.innerHTML = '<span class="err">More than 100 gifts: split the list.</span>'; return; }
+    var res;
+    try {
+      res = compute(gifts, Number(rollLenEl.value), Number(rollWEl.value), Number(overlapEl.value));
+    } catch (e) {
+      msgEl.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      return;
+    }
+    last = { res: res };
+    render(res);
+    msgEl.innerHTML = '<span class="ok">' + gifts.length + ' gift(s): ' + res.rolls + ' roll(s) needed.</span>';
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', calc);
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!last) return;
+    var txt = last.res.rows.map(function (r) {
+      return r.name + ': sheet ' + r.sheetW.toFixed(1) + ' x ' + r.sheetL.toFixed(1) + ' cm (' + (r.area / 10000).toFixed(3) + ' m2)';
+    });
+    txt.push('TOTAL ' + last.res.totalAreaM2.toFixed(3) + ' m2 -> ' + last.res.rolls + ' roll(s) of ' + last.res.rollLenM + ' m x ' + last.res.rollWcm + ' cm');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt.join('\n'));
+  });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    if (!last) return;
+    var blob = new Blob([giftsToCsv(last.res)], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wrapping-paper-calculator.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
